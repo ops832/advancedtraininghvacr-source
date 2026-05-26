@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mentor Dashboard</title>
+<style>
+:root{--bg:#0f172a;--card:#111827;--border:#1f2937;--text:#e5e7eb;--muted:#94a3b8;--accent:#f97316;--err:#ef4444}
+*{box-sizing:border-box}body{margin:0;font:15px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 20px}
+h1{margin:0 0 8px}p.lead{color:var(--muted);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:20px}
+.card h2{margin:0 0 12px;font-size:18px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:none}
+.muted{color:var(--muted);font-size:14px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#0b1220;border:1px solid var(--border)}
+.badge.ok{color:#86efac}.badge.warn{color:#fde68a}
+input,button{padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:#0b1220;color:var(--text);font-size:14px}
+button{cursor:pointer;font-weight:600}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{background:var(--err);border-color:var(--err);color:#fff}
+.copy-row{display:flex;gap:8px}.copy-row input{flex:1;font-family:ui-monospace,monospace;font-size:12px}
+.err{color:var(--err);margin-top:8px;min-height:18px}
+a{color:var(--accent)}
+</style></head><body><div class="wrap">
+<h1>Mentor Dashboard</h1>
+<p class="lead">Invite apprentices, review requests, manage your roster.</p>
+<div id="guard" style="display:none" class="card"><p>Sign in as a journeyman to view this page. <a href="/auth/google">Sign in</a></p></div>
+<div id="main" style="display:none">
+<div class="grid">
+<div class="card">
+<h2>Create invite link</h2>
+<p class="muted">Share this link with an apprentice. When they sign in via the link, they are automatically bound to you.</p>
+<button class="primary" id="newInviteBtn">Generate new link</button>
+<div class="err" id="inviteErr"></div>
+<div id="latestInvite" style="margin-top:14px;display:none">
+<div class="copy-row"><input id="inviteUrl" readonly><button id="copyBtn">Copy</button></div>
+<p class="muted" id="inviteMeta"></p>
+</div></div>
+<div class="card">
+<h2>Pending requests</h2>
+<p class="muted">Apprentices who asked to join your roster by email.</p>
+<div id="inbox"></div>
+</div></div>
+<div class="card"><h2>Your invite history</h2><div id="inviteList"></div></div>
+</div>
+<p class="muted"><a href="/">Dashboard</a> - <a href="/billing.html">Billing</a></p>
+</div>
+<script>
+(function(){
+var guard=document.getElementById('guard'),main=document.getElementById('main');
+var err=document.getElementById('inviteErr'),inviteUrl=document.getElementById('inviteUrl');
+var inviteMeta=document.getElementById('inviteMeta'),latest=document.getElementById('latestInvite');
+var inbox=document.getElementById('inbox'),listEl=document.getElementById('inviteList');
+function showInvite(i){latest.style.display='block';inviteUrl.value=i.url;inviteMeta.textContent='Expires '+new Date(i.expiresAt).toLocaleString();}
+document.getElementById('newInviteBtn').addEventListener('click',function(){
+  err.textContent='';
+  fetch('/api/invites',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'})
+    .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'failed');return d;});})
+    .then(function(d){showInvite(d);loadInvites();})
+    .catch(function(e){err.textContent=e.message;});
+});
+document.getElementById('copyBtn').addEventListener('click',function(){
+  inviteUrl.select();document.execCommand('copy');
+  var b=document.getElementById('copyBtn');b.textContent='Copied!';setTimeout(function(){b.textContent='Copy';},1500);
+});
+function loadInvites(){
+  fetch('/api/invites/mine',{credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(list){
+    if(!list.length){listEl.innerHTML='<p class="muted">No invites yet.</p>';return;}
+    listEl.innerHTML=list.map(function(i){
+      var used=i.used?'<span class="badge warn">used</span>':'<span class="badge ok">unused</span>';
+      return '<div class="row"><div style="flex:1"><code style="font-size:12px">'+i.token.slice(0,14)+'...</code></div>'+used+'<span class="muted">'+new Date(i.createdAt).toLocaleDateString()+'</span></div>';
+    }).join('');
+  }).catch(function(){});
+}
+function loadInbox(){
+  fetch('/api/invites/mentor-requests/inbox',{credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(list){
+    if(!list.length){inbox.innerHTML='<p class="muted">No pending requests.</p>';return;}
+    inbox.innerHTML=list.map(function(req){
+      return '<div class="row" data-id="'+req.id+'"><div style="flex:1"><b>'+req.apprenticeEmail+'</b><div class="muted">Requested '+new Date(req.createdAt).toLocaleDateString()+'</div></div><button class="primary" data-action="accept">Accept</button><button class="danger" data-action="decline">Decline</button></div>';
+    }).join('');
+    inbox.querySelectorAll('button[data-action]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var row=btn.closest('[data-id]'),id=row.getAttribute('data-id'),action=btn.getAttribute('data-action');
+        btn.disabled=true;
+        fetch('/api/invites/mentor-requests/'+id+'/'+action,{method:'POST',credentials:'same-origin'})
+          .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(){loadInbox();})
+          .catch(function(){btn.disabled=false;alert('Failed to '+action);});
+      });
+    });
+  }).catch(function(){});
+}
+fetch('/api/me',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+  if(!d.authenticated||!d.user||(d.user.role!=='journeyman'&&d.user.role!=='admin')){guard.style.display='block';return;}
+  main.style.display='block';loadInvites();loadInbox();
+}).catch(function(){guard.style.display='block';});
+})();
+</script></body></html>

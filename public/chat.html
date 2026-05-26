@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chat - Advanced Training HVACR</title><script src="/analytics.js"></script><style>
+:root{--bg:#0f172a;--card:#111827;--border:#1f2937;--text:#e5e7eb;--muted:#94a3b8;--accent:#f97316;--user:#1e293b}*{box-sizing:border-box}html,body{height:100%;margin:0;font:15px -apple-system,sans-serif;background:var(--bg);color:var(--text)}
+.top{border-bottom:1px solid var(--border);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}.top h1{margin:0;font-size:16px}.nav a{color:var(--muted);text-decoration:none;margin-left:14px;font-size:13px}
+.layout{display:flex;height:calc(100vh - 50px)}
+.side{width:260px;border-right:1px solid var(--border);overflow-y:auto;padding:12px;background:#0b1220}.side h2{margin:6px 0 10px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}.side .hist{padding:8px;border-radius:8px;color:var(--muted);font-size:13px}
+.main{flex:1;display:flex;flex-direction:column}.msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:72ch;padding:12px 14px;border-radius:12px;line-height:1.5}.msg.user{background:var(--user);align-self:flex-end}.msg.bot{background:var(--card);border:1px solid var(--border);align-self:flex-start;white-space:pre-wrap}
+.input-row{display:flex;gap:8px;padding:14px;border-top:1px solid var(--border);background:#0b1220}
+textarea{flex:1;resize:none;height:44px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
+button{padding:10px 18px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:600;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:780px){.side{display:none}}
+.hint{color:var(--muted);font-size:13px;margin:40px auto;max-width:60ch;text-align:center}
+</style></head><body>
+<div class="top"><h1>AI Tutor</h1><div class="nav"><a href="/dashboard.html">Dashboard</a><a href="/billing.html">Billing</a><a href="/mentor.html">Mentor</a></div></div>
+<div class="layout"><aside class="side"><h2>History</h2><div id="history"></div></aside>
+<main class="main"><div class="msgs" id="msgs"><p class="hint">Ask any HVAC/R question. Your chat history is private to your account.</p></div>
+<div class="input-row"><textarea id="input" placeholder="Ask a question..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();send();}"></textarea><button id="send" onclick="send()">Send</button></div>
+</main></div>
+<script>
+var msgs=document.getElementById('msgs'),hist=document.getElementById('history'),input=document.getElementById('input'),sendBtn=document.getElementById('send');
+function addMsg(role,c){var h=msgs.querySelector('.hint');if(h)h.remove();var el=document.createElement('div');el.className='msg '+role;el.textContent=c;msgs.appendChild(el);msgs.scrollTop=msgs.scrollHeight;return el;}
+function loadHistory(){fetch('/api/gemini/history',{credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(list){if(!Array.isArray(list))list=(list&&list.messages)||[];list.slice(-30).forEach(function(m){if(m.role&&m.content)addMsg(m.role==='user'?'user':'bot',m.content);});if(list.length){hist.innerHTML='<div class="hist">'+list.length+' prior messages</div>';}}).catch(function(){});}
+function send(){var text=input.value.trim();if(!text)return;addMsg('user',text);input.value='';sendBtn.disabled=true;var ph=addMsg('bot','...');
+fetch('/api/gemini/chat',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text})})
+.then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'failed');return d;});})
+.then(function(d){ph.textContent=d.reply||d.response||d.text||JSON.stringify(d);window.athv&&window.athv.track('chat_message');})
+.catch(function(e){ph.textContent='Error: '+e.message;}).finally(function(){sendBtn.disabled=false;input.focus();});}
+loadHistory();
+</script></body></html>

@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard - Advanced Training HVACR</title><script src="/analytics.js"></script><style>
+:root{--bg:#0f172a;--card:#111827;--border:#1f2937;--text:#e5e7eb;--muted:#94a3b8;--accent:#f97316;--ok:#22c55e;--warn:#eab308}*{box-sizing:border-box}body{margin:0;font:15px -apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.top{border-bottom:1px solid var(--border);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}.top h1{margin:0;font-size:18px}.nav a{color:var(--muted);text-decoration:none;margin-left:16px;font-size:14px}.nav a:hover{color:var(--accent)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:#0b1220;font-size:12px}.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}.pill.ok .dot{background:var(--ok)}.pill.warn .dot{background:var(--warn)}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 20px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px}.card h3{margin:0 0 12px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.stat{font-size:30px;font-weight:700}.stat-sub{color:var(--muted);font-size:13px;margin-top:4px}
+.cta{display:block;margin-top:10px;padding:11px 14px;border:1px solid var(--border);border-radius:10px;color:var(--text);text-decoration:none;text-align:center;font-weight:600;font-size:14px}
+.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--border);font-size:14px}.row:last-child{border-bottom:none}.muted{color:var(--muted);font-size:13px}
+</style></head><body>
+<div class="top"><h1>Advanced Training HVACR</h1><div class="nav"><a href="/dashboard.html">Dashboard</a><a href="/chat.html">Chat</a><a href="/mentor.html">Mentor</a><a href="/billing.html">Billing</a><a href="/auth/logout">Sign out</a></div></div>
+<div class="wrap">
+<div style="margin-bottom:22px"><span class="pill" id="subPill"><span class="dot"></span><span id="subText">Loading...</span></span></div>
+<div class="grid">
+<div class="card"><h3>Progress</h3><div class="stat" id="progStat">-</div><div class="stat-sub" id="progSub">Sign in to track lessons</div><a class="cta" href="/chat.html">Ask the tutor</a></div>
+<div class="card"><h3>Recent Diagnoses</h3><div id="diagList" class="muted">-</div><a class="cta" href="#" id="submitDiag">Submit a diagnosis</a></div>
+<div class="card"><h3>Time logged</h3><div class="stat" id="timeStat">0h</div><div class="stat-sub">This month</div><a class="cta" href="#" id="logTime">Log time</a></div>
+<div class="card"><h3>Study Plans</h3><div id="planList" class="muted">-</div><a class="cta" href="#" id="newPlan">New study plan</a></div>
+<div class="card"><h3>Certificates</h3><div class="stat" id="certStat">0</div><div class="stat-sub">Earned</div></div>
+<div class="card"><h3>Trade</h3><div class="stat" id="tradeStat">-</div><div class="stat-sub" id="roleStat">Role -</div></div>
+</div>
+<p class="muted" style="margin-top:28px">Need help? <a style="color:var(--accent)" href="/chat.html">Chat with the AI tutor</a></p>
+</div>
+<script>
+(function(){
+function q(id){return document.getElementById(id);}
+fetch('/api/me',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+  if(!d.authenticated){q('subPill').className='pill warn';q('subText').innerHTML='Not signed in - <a style="color:#f97316" href="/auth/google">Sign in</a>';return;}
+  var u=d.user||{};q('tradeStat').textContent=(u.trade||'-').toUpperCase();q('roleStat').textContent='Role: '+(u.role||'-');
+  window.athv&&window.athv.track('dashboard_view',{role:u.role,trade:u.trade});
+});
+fetch('/api/billing/status',{credentials:'same-origin'}).then(function(r){if(r.status===401)return null;return r.json();}).then(function(s){
+  if(!s){q('subPill').className='pill';q('subText').textContent='Not subscribed';return;}
+  if(s.entitled){q('subPill').className='pill ok';q('subText').textContent=s.status==='trialing'?('On free trial - '+s.tier):('Active - '+s.tier);}
+  else{q('subPill').className='pill warn';q('subText').innerHTML='No active subscription - <a style="color:#f97316" href="/billing.html">Upgrade</a>';}
+});
+fetch('/api/progress',{credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(p){if(p&&typeof p.lessonsCompleted==='number'){q('progStat').textContent=p.lessonsCompleted;q('progSub').textContent='Lessons completed';}}).catch(function(){});
+fetch('/api/diagnoses?limit=3',{credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){var list=(d&&d.diagnoses)||d||[];if(!list.length){q('diagList').textContent='None yet';return;}q('diagList').innerHTML=list.slice(0,3).map(function(x){return '<div class="row"><span>'+(x.title||x.equipment||'Diagnosis').slice(0,40)+'</span><span class="muted">'+(x.status||'-')+'</span></div>';}).join('');}).catch(function(){});
+fetch('/api/time-logs?limit=200',{credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(list){if(!Array.isArray(list))return;var m=new Date().toISOString().slice(0,7);var t=list.filter(function(l){return(l.loggedAt||'').slice(0,7)===m;}).reduce(function(a,b){return a+(b.hours||0);},0);q('timeStat').textContent=t.toFixed(1)+'h';}).catch(function(){});
+fetch('/api/study-plans',{credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(list){if(!Array.isArray(list)||!list.length){q('planList').textContent='No plans yet';return;}q('planList').innerHTML=list.slice(0,3).map(function(p){return '<div class="row"><span>'+(p.title||'Study plan').slice(0,40)+'</span><span class="muted">'+new Date(p.createdAt).toLocaleDateString()+'</span></div>';}).join('');}).catch(function(){});
+fetch('/api/certificates',{credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(list){if(Array.isArray(list))q('certStat').textContent=list.length;}).catch(function(){});
+function qc(id,url,p,fn){var b=q(id);if(!b)return;b.addEventListener('click',function(e){e.preventDefault();var v=prompt(p);if(!v)return;fetch(url,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(fn(v))}).then(function(r){return r.json();}).then(function(){location.reload();});});}
+qc('submitDiag','/api/diagnoses','Describe the diagnosis:',function(v){return{title:v,status:'pending'};});
+qc('logTime','/api/time-logs','Hours worked:',function(v){return{hours:parseFloat(v)||0,category:'work',loggedAt:new Date().toISOString()};});
+qc('newPlan','/api/study-plans','Study plan title:',function(v){return{title:v};});
+})();
+</script></body></html>

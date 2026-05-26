@@ -1,0 +1,107 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curriculum - Advanced Training HVACR</title>
+<script src="/analytics.js"></script>
+<style>
+:root{--bg:#0f172a;--card:#111827;--border:#1f2937;--text:#e5e7eb;--muted:#94a3b8;--accent:#f97316;--ok:#22c55e}
+*{box-sizing:border-box}body{margin:0;font:15px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.top{border-bottom:1px solid var(--border);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.top h1{margin:0;font-size:18px}.nav a{color:var(--muted);text-decoration:none;margin-left:16px;font-size:14px}.nav a:hover{color:var(--accent)}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 20px}
+h2{margin:0 0 10px}p.lead{color:var(--muted);margin:0 0 22px;max-width:70ch}
+.authority{display:inline-block;background:rgba(249,115,22,.12);color:#fdba74;padding:4px 10px;border-radius:999px;font-size:12px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;cursor:pointer;transition:border-color .15s}
+.card:hover{border-color:var(--accent)}
+.card h3{margin:0 0 6px;font-size:16px}
+.card .cert{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:8px}
+.card .meta{display:flex;gap:12px;margin-top:10px;font-size:12px;color:var(--muted)}
+.pill{display:inline-block;background:#0b1220;border:1px solid var(--border);padding:2px 8px;border-radius:999px}
+.pill.done{border-color:var(--ok);color:#86efac}
+.viewer{max-width:760px;margin:0 auto;padding:30px 20px}
+.viewer h1{margin:0 0 6px}.viewer .meta{color:var(--muted);margin-bottom:18px;font-size:13px}
+.viewer .content{line-height:1.65;white-space:pre-wrap}
+.viewer .content h3{margin:26px 0 10px;color:#fdba74}
+button{padding:12px 22px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:600;cursor:pointer;margin-top:24px}
+button:disabled{opacity:.5}
+.muted{color:var(--muted);font-size:13px}
+a{color:var(--accent)}
+</style></head><body>
+<div class="top"><h1>Advanced Training HVACR</h1><div class="nav"><a href="/dashboard.html">Dashboard</a><a href="/lessons.html">Curriculum</a><a href="/chat.html">Chat</a><a href="/mentor.html">Mentor</a><a href="/billing.html">Billing</a></div></div>
+<div class="wrap" id="list-view">
+<h2>Curriculum</h2>
+<div class="authority">Aligned to <a href="https://escogroup.org" target="_blank" rel="noopener noreferrer">ESCO Group</a> certification pathways</div>
+<p class="lead">Structured lessons mapped to industry-recognized credentials including EPA Section 608, R-410A/R-454B refrigerant safety, HVAC Excellence, and Green Mechanical. Progress saves automatically to your account.</p>
+<div id="loading" class="muted">Loading lessons...</div>
+<div id="grid" class="grid"></div>
+</div>
+<div class="wrap viewer" id="view" style="display:none">
+<p><a href="#" onclick="showList();return false;">&larr; Back to curriculum</a></p>
+<h1 id="v-title"></h1>
+<div class="meta" id="v-meta"></div>
+<div class="content" id="v-content"></div>
+<button id="v-complete">Mark complete</button>
+</div>
+<script>
+var progress = {};
+function esc(s){return (s||'').replace(/[&<>]/g, function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+function loadProgress() {
+  return fetch('/api/lessons-progress/mine',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():[];}).then(function(list){
+    progress = {}; list.forEach(function(p){ progress[p.lessonId] = p; });
+  }).catch(function(){});
+}
+function loadList() {
+  loadProgress().then(function(){
+    return fetch('/api/lessons',{credentials:'same-origin'}).then(function(r){return r.json();});
+  }).then(function(list){
+    document.getElementById('loading').style.display='none';
+    var grid = document.getElementById('grid');
+    if (!list.length) { grid.innerHTML = '<p class="muted">No lessons yet.</p>'; return; }
+    grid.innerHTML = list.map(function(l){
+      var done = progress[l.id] && progress[l.id].status === 'complete';
+      var donePill = done ? '<span class="pill done">Complete</span>' : '';
+      return '<div class="card" onclick="showLesson(\\''+l.id+'\\')">'
+        + '<div class="cert">'+esc(l.cert||'HVACR')+'</div>'
+        + '<h3>'+esc(l.title)+'</h3>'
+        + '<div class="muted">'+esc(l.summary||'')+'</div>'
+        + '<div class="meta"><span class="pill">'+(l.estimatedMinutes||15)+' min</span>'
+        + '<span class="pill">'+esc((l.level||['all']).join(', '))+'</span>'
+        + donePill + '</div></div>';
+    }).join('');
+  });
+}
+function showLesson(id) {
+  fetch('/api/lessons/'+encodeURIComponent(id),{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(l){
+    document.getElementById('list-view').style.display='none';
+    document.getElementById('view').style.display='block';
+    document.getElementById('v-title').textContent = l.title;
+    document.getElementById('v-meta').textContent = (l.cert||'HVACR')+' - '+(l.estimatedMinutes||15)+' min - Levels: '+((l.level||['all']).join(', '));
+    document.getElementById('v-content').innerHTML = (l.content||'').split('\n').map(function(line){
+      if (line.indexOf('## ')===0) return '<h3>'+esc(line.slice(3))+'</h3>';
+      return esc(line);
+    }).join('\n');
+    var btn = document.getElementById('v-complete');
+    var done = progress[id] && progress[id].status === 'complete';
+    btn.textContent = done ? 'Completed' : 'Mark complete';
+    btn.disabled = done;
+    btn.onclick = function(){
+      btn.disabled = true;
+      fetch('/api/lessons/'+encodeURIComponent(id)+'/progress',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'complete',percent:100})})
+        .then(function(r){return r.json();}).then(function(p){
+          progress[id] = p; btn.textContent = 'Completed';
+          window.athv && window.athv.track('lesson_complete', {lessonId: id});
+        }).catch(function(){btn.disabled=false;});
+    };
+    window.scrollTo(0,0);
+    window.athv && window.athv.track('lesson_view', {lessonId: id});
+  });
+}
+function showList() {
+  document.getElementById('view').style.display='none';
+  document.getElementById('list-view').style.display='block';
+  loadList(); window.scrollTo(0,0);
+}
+loadList();
+</script>
+</body></html>

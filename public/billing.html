@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Billing - Advanced Training HVACR</title>
+<style>
+:root{--bg:#0f172a;--card:#111827;--border:#1f2937;--text:#e5e7eb;--muted:#94a3b8;--accent:#f97316;--accent-hover:#ea580c;--ok:#22c55e;--warn:#eab308;--err:#ef4444}
+*{box-sizing:border-box}body{margin:0;font:15px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:32px 20px}
+h1{margin:0 0 8px}p.lead{color:var(--muted);margin:0 0 28px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:20px}
+.status{display:flex;align-items:center;gap:12px;margin-bottom:8px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.err{background:var(--err)}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:640px){.plans{grid-template-columns:1fr}}
+.plan{border:1px solid var(--border);border-radius:12px;padding:20px;background:#0b1220;display:flex;flex-direction:column}
+.plan.featured{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.plan h3{margin:0 0 6px}
+.price{font-size:30px;font-weight:700;margin:8px 0}
+.price small{font-size:14px;font-weight:400;color:var(--muted)}
+.save{display:inline-block;background:rgba(249,115,22,.15);color:var(--accent);padding:2px 8px;border-radius:999px;font-size:12px;margin-left:6px}
+ul{padding-left:20px;color:var(--muted);margin:10px 0 16px}
+button{padding:12px 18px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-weight:600;font-size:15px;width:100%}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{background:var(--accent-hover)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.muted{color:var(--muted);font-size:14px}
+.err{color:var(--err);margin-top:10px;min-height:18px}
+a{color:var(--accent)}
+</style></head>
+<body>
+<div class="wrap">
+<h1>Billing</h1>
+<p class="lead">Manage your Advanced Training HVACR subscription.</p>
+<div class="card" id="status-card">
+<div class="status"><span class="dot" id="dot"></span><span id="statusText">Loading...</span></div>
+<div class="muted" id="details"></div>
+</div>
+<div class="card" id="plans-card" style="display:none">
+<h2 style="margin-top:0">Choose a plan</h2>
+<p class="muted">Journeyman plan unlocks the full platform for you and all apprentices you mentor. 14-day free trial, cancel anytime.</p>
+<div class="plans">
+<div class="plan">
+<h3>Monthly</h3>
+<div class="price">$500<small>/mo</small></div>
+<ul><li>Full Journeyman access</li><li>Unlimited apprentice seats</li><li>Visual diagnostics, notes, study plans</li><li>Billed monthly</li></ul>
+<button class="primary" data-interval="month">Start 14-day trial</button>
+</div>
+<div class="plan featured">
+<h3>Annual <span class="save">2 months free</span></h3>
+<div class="price">$5,000<small>/yr</small></div>
+<ul><li>Everything in Monthly</li><li>~$417/mo effective</li><li>Billed once per year</li><li>Best value</li></ul>
+<button class="primary" data-interval="year">Start 14-day trial</button>
+</div>
+</div>
+<div class="err" id="err"></div>
+</div>
+<div class="card" id="portal-card" style="display:none">
+<h2 style="margin-top:0">Manage subscription</h2>
+<p class="muted">Update payment method, view invoices, change plan, or cancel.</p>
+<button class="primary" id="portalBtn">Open customer portal</button>
+</div>
+<div class="card" id="apprentice-card" style="display:none">
+<h2 style="margin-top:0">Your sponsor</h2>
+<p class="muted" id="apprenticeMsg"></p>
+</div>
+<p class="muted"><a href="/">Back to dashboard</a></p>
+</div>
+<script>
+(function(){
+var dot=document.getElementById('dot');
+var statusText=document.getElementById('statusText');
+var details=document.getElementById('details');
+var plansCard=document.getElementById('plans-card');
+var portalCard=document.getElementById('portal-card');
+var apprenticeCard=document.getElementById('apprentice-card');
+var apprenticeMsg=document.getElementById('apprenticeMsg');
+var errEl=document.getElementById('err');
+function render(s){
+  if(!s||!s.userId){statusText.textContent='Not signed in';details.innerHTML='<a href="/auth/google">Sign in with Google</a>';dot.className='dot err';return;}
+  if(s.entitled){
+    dot.className='dot ok';
+    var label=s.status==='trialing'?'On free trial':'Active subscription';
+    statusText.textContent=label+' ('+s.tier+')';
+    var bits=[];
+    if(s.via==='sponsor')bits.push('Access via mentor subscription');
+    if(s.currentPeriodEnd)bits.push('Renews '+new Date(s.currentPeriodEnd).toLocaleDateString());
+    if(s.trialEnd&&s.status==='trialing')bits.push('Trial ends '+new Date(s.trialEnd).toLocaleDateString());
+    details.textContent=bits.join(' - ');
+  }else{
+    dot.className='dot warn';
+    statusText.textContent='No active subscription';
+    details.textContent=s.reason?('Reason: '+s.reason):'';
+  }
+  if(s.role==='apprentice'){
+    apprenticeCard.style.display='block';
+    if(s.entitled){apprenticeMsg.textContent='Your journeyman mentor covers your access. Contact them if anything changes.';}
+    else{apprenticeMsg.textContent=s.reason==='no_mentor'?'No mentor is linked to your account. Ask your journeyman to invite you.':'Your mentor subscription is inactive. Ask them to renew.';}
+    return;
+  }
+  if(s.entitled){portalCard.style.display='block';}
+  else if(s.stripeConfigured){plansCard.style.display='block';}
+  else{details.textContent='Billing is not yet configured by the server admin.';}
+}
+fetch('/api/billing/status',{credentials:'same-origin'}).then(function(r){if(r.status===401){render(null);throw 0;}return r.json();}).then(render).catch(function(e){if(e!==0)console.error(e);});
+document.querySelectorAll('button[data-interval]').forEach(function(b){
+  b.addEventListener('click',function(){
+    var interval=b.getAttribute('data-interval');
+    b.disabled=true;errEl.textContent='';
+    fetch('/api/billing/checkout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({interval:interval})})
+      .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'failed');return d;});})
+      .then(function(d){window.location.href=d.url;})
+      .catch(function(e){errEl.textContent=e.message;b.disabled=false;});
+  });
+});
+var portalBtn=document.getElementById('portalBtn');
+if(portalBtn){
+  portalBtn.addEventListener('click',function(){
+    portalBtn.disabled=true;
+    fetch('/api/billing/portal',{method:'POST',credentials:'same-origin'})
+      .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'failed');return d;});})
+      .then(function(d){window.location.href=d.url;})
+      .catch(function(e){alert(e.message);portalBtn.disabled=false;});
+  });
+}
+})();
+</script>
+</body>
+</html>

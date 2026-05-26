@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>General Contractor Sensei — Advanced Training HVACR</title>
+<meta name="description" content="Master Foreman iAgent. Upload blueprints, get itemized CSI MasterFormat construction estimates instantly. Coordinated multi-trade dispatch with HVACR + Welding Senseis." />
+<link rel="icon" href="/favicon.ico" />
+<style>
+  :root {
+    --orange: #ff6a3d;
+    --orange-dark: #e25420;
+    --ink: #0d1117;
+    --paper: #f7f6f3;
+    --slate: #475569;
+    --slate-light: #94a3b8;
+    --line: #e5e7eb;
+    --good: #15803d;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif; color: var(--ink); background: var(--paper); line-height: 1.55; }
+  a { color: var(--orange-dark); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header.topbar { background: var(--ink); color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+  header.topbar a { color: #fff; font-weight: 600; }
+  header.topbar .nav a { margin-left: 22px; font-weight: 500; opacity: 0.85; }
+  header.topbar .nav a:hover { opacity: 1; }
+  .hero { background: linear-gradient(135deg, #0d1117 0%, #1e2632 60%, #2d3748 100%); color: #fff; padding: 64px 24px 56px; text-align: center; }
+  .hero h1 { font-size: 42px; margin: 0 0 12px; font-weight: 800; letter-spacing: -0.02em; }
+  .hero .tagline { color: var(--orange); font-size: 17px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 18px; }
+  .hero p.sub { max-width: 720px; margin: 0 auto 28px; font-size: 18px; color: #cbd5e1; }
+  .hero .cta-row { display: inline-flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .btn { background: var(--orange); color: #fff; padding: 14px 24px; border-radius: 8px; font-weight: 700; border: none; cursor: pointer; font-size: 16px; transition: background 0.15s; text-decoration: none; display: inline-block; }
+  .btn:hover { background: var(--orange-dark); text-decoration: none; }
+  .btn.ghost { background: transparent; color: #fff; border: 2px solid #fff; }
+  .btn.ghost:hover { background: #fff; color: var(--ink); }
+  .section { max-width: 1100px; margin: 0 auto; padding: 56px 24px; }
+  .three-step { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 32px 0; }
+  .step { background: #fff; border-radius: 10px; padding: 28px; border: 1px solid var(--line); }
+  .step .num { color: var(--orange); font-weight: 800; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 6px; }
+  .step h3 { margin: 0 0 8px; font-size: 20px; }
+  .step p { margin: 0; color: var(--slate); }
+  .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .feature { background: #fff; padding: 22px; border-radius: 8px; border: 1px solid var(--line); }
+  .feature .icon { font-size: 24px; margin-bottom: 8px; }
+  .feature h4 { margin: 0 0 6px; font-size: 16px; }
+  .feature p { margin: 0; color: var(--slate); font-size: 14px; }
+
+  .estimator { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 32px; margin: 32px 0; }
+  .estimator h2 { margin-top: 0; }
+  .upload-row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .upload-row input[type=file] { padding: 10px; border: 2px dashed var(--slate-light); border-radius: 8px; background: var(--paper); cursor: pointer; flex: 1; min-width: 280px; }
+  .upload-row select, .upload-row input[type=text], .upload-row input[type=number] { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; }
+  .estimator .opts { margin-top: 14px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .estimator .opts label { font-size: 13px; color: var(--slate); }
+
+  #result { margin-top: 24px; }
+  #result.loading { text-align: center; padding: 36px; color: var(--slate); }
+  #result .spinner { display: inline-block; width: 36px; height: 36px; border: 3px solid var(--line); border-top-color: var(--orange); border-radius: 50%; animation: spin 0.9s linear infinite; margin-bottom: 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  table.gc-estimate { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 14px; }
+  table.gc-estimate th, table.gc-estimate td { padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+  table.gc-estimate thead th { background: var(--ink); color: #fff; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  table.gc-estimate tr.cat-header th { background: var(--orange); color: #fff; padding: 10px 12px; font-size: 14px; }
+  table.gc-estimate tr.cat-header th em { color: #ffefd5; font-style: normal; font-size: 12px; }
+  table.gc-estimate tr.cat-subtotal { background: #fff7ed; font-weight: 600; }
+  table.gc-estimate tr.grand-subtotal { background: #e2e8f0; font-size: 15px; }
+  table.gc-estimate tr.contingency { background: #fffbeb; }
+  table.gc-estimate tr.grand-total { background: var(--ink); color: #fff; font-size: 17px; }
+  table.gc-estimate tr.grand-total td { padding: 14px 12px; }
+  td:nth-child(2), td:nth-child(3), td:nth-child(4), td:nth-child(5) { text-align: right; }
+  th:nth-child(2), th:nth-child(3), th:nth-child(4), th:nth-child(5) { text-align: right; }
+
+  .project-card { background: var(--paper); padding: 18px; border-radius: 8px; margin-bottom: 16px; border-left: 4px solid var(--orange); }
+  .project-card h3 { margin: 0 0 8px; font-size: 17px; }
+  .project-card .meta { color: var(--slate); font-size: 14px; }
+  .project-card .meta span { margin-right: 14px; }
+
+  .upsell { background: linear-gradient(135deg, var(--orange) 0%, var(--orange-dark) 100%); color: #fff; padding: 28px; border-radius: 10px; text-align: center; margin: 24px 0; }
+  .upsell h3 { margin: 0 0 8px; }
+  .upsell p { margin: 0 0 14px; opacity: 0.95; }
+  .upsell .btn { background: #fff; color: var(--orange-dark); }
+  .upsell .btn:hover { background: #f7f6f3; }
+
+  footer { background: var(--ink); color: #94a3b8; padding: 28px 24px; text-align: center; font-size: 13px; }
+  footer a { color: #cbd5e1; }
+
+  @media (max-width: 720px) {
+    .three-step { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 32px; }
+  }
+  @media print {
+    header.topbar, .hero, .upsell, footer, .estimator .upload-row, .estimator .opts { display: none; }
+    .section { padding: 0; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="/">Advanced Training HVACR</a>
+  <nav class="nav">
+    <a href="/">Home</a>
+    <a href="/dashboard">Dashboard</a>
+    <a href="/chat">Sensei Chat</a>
+    <a href="/billing">Billing</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="tagline">Sensei Suite · Master Foreman</div>
+  <h1>General Contractor Sensei</h1>
+  <p class="sub">Upload a blueprint or floor plan. Get an itemized CSI MasterFormat construction estimate in seconds — coordinated across HVACR, Welding, and trade Senseis as your virtual project team.</p>
+  <div class="cta-row">
+    <a href="#estimator" class="btn">Try a Quick Estimate</a>
+    <a href="/billing" class="btn ghost">Unlock Sensei — $499/mo</a>
+  </div>
+</section>
+
+<section class="section">
+  <h2 style="text-align:center; margin-top:0">From Blueprint to Estimate in Three Steps</h2>
+  <div class="three-step">
+    <div class="step">
+      <div class="num">Step 01</div>
+      <h3>Upload the Plans</h3>
+      <p>Drop in a floor plan, blueprint, or site drawing — PDF or image. The GC Sensei reads dimensions, room schedule, opening counts, roof pitch, slab area.</p>
+    </div>
+    <div class="step">
+      <div class="num">Step 02</div>
+      <h3>AI Quantity Takeoff</h3>
+      <p>Gemini Pro Vision performs the takeoff: linear feet of wall, square feet of slab, windows / doors / garage bays, room areas, structural type.</p>
+    </div>
+    <div class="step">
+      <div class="num">Step 03</div>
+      <h3>Itemized CSI Estimate</h3>
+      <p>11 MasterFormat categories. LA County 2026 unit costs. 10% contingency. Trade Senseis supply HVAC + Welding line items. PDF-ready output.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2 style="text-align:center; margin-top:0">Why a GC Sensei</h2>
+  <div class="feature-grid">
+    <div class="feature">
+      <div class="icon">🏗️</div>
+      <h4>Master Foreman Coordination</h4>
+      <p>GC Sensei calls on HVACR + Welding Senseis for their CSI categories — true multi-trade dispatch, not generic estimating.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">📐</div>
+      <h4>CSI MasterFormat Coverage</h4>
+      <p>11 categories: Gen Reqs · Site · Concrete · Masonry · Framing · Roofing · Windows & Doors · HVAC · Electrical · Plumbing · Finishes.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">📍</div>
+      <h4>LA County 2026 Rates</h4>
+      <p>Prevailing-wage market unit costs for Southern California. Editable from the Sensei admin panel.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">📊</div>
+      <h4>Contingency Modeling</h4>
+      <p>10% default contingency, override per-project. Industry-standard 15% for residential renovations, 5–8% hard-bid commercial.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">🖨️</div>
+      <h4>Print &amp; Share Ready</h4>
+      <p>Estimate output renders clean for PDF export, client presentation, or hand-off to subcontractors for hard bids.</p>
+    </div>
+    <div class="feature">
+      <div class="icon">🔁</div>
+      <h4>Change Orders + Refinement</h4>
+      <p>Iterate scope mid-estimate. Adjust unit costs, add items, swap regions. Estimates are a starting point — refine until the bid is real.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="estimator">
+  <div class="estimator">
+    <h2>Free Preview — Plans Under 1,500 sq ft</h2>
+    <p style="margin-top:0; color: var(--slate)">Upload a plan to see the structure of the estimate. Sensei subscribers unlock full line-item detail, totals, and PDF export.</p>
+
+    <form id="estimateForm">
+      <div class="upload-row">
+        <input type="file" id="planFile" name="plan" accept="image/png,image/jpeg,image/webp,application/pdf" required />
+        <input type="text" id="context" name="context" placeholder="(Optional) Project context: '2-story SFR, slab on grade, LA Westside'" style="flex:2; min-width:240px" />
+      </div>
+      <div class="opts">
+        <label>Contingency %: <input type="number" id="contingencyPct" name="contingencyPct" value="10" min="0" max="50" step="1" style="width:70px" /></label>
+        <button type="submit" class="btn" id="submitBtn">Analyze Plan</button>
+      </div>
+    </form>
+
+    <div id="result"></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="upsell">
+    <h3>Unlock the Full GC Sensei — Sensei Tier ($499/mo)</h3>
+    <p>Unlimited plan uploads · Full line-item estimates · Override unit costs per project · Save + revisit estimates · Coordinated trade-Sensei dispatch · Admin panel access</p>
+    <a href="/billing" class="btn">Upgrade to Sensei</a>
+  </div>
+</section>
+
+<footer>
+  <p>&copy; 2026 Torus LLC · Advanced Training HVACR · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></p>
+  <p style="font-size:11px; opacity:0.7; margin-top:10px">Estimates produced by GC Sensei are advisory starting points for project scoping. Not legally-binding bids. Verify with licensed local trades before contracting.</p>
+</footer>
+
+<script>
+(function() {
+  const form = document.getElementById('estimateForm');
+  const resultEl = document.getElementById('result');
+  const submitBtn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const fd = new FormData(form);
+    submitBtn.disabled = true; submitBtn.textContent = 'Analyzing…';
+    resultEl.className = 'loading';
+    resultEl.innerHTML = '<div class="spinner"></div><div>GC Sensei reading the plan… (15–25 sec)</div>';
+
+    try {
+      // Try authed endpoint first (full estimate), fall back to /preview
+      let r = await fetch('/api/sensei/gc/estimate', { method: 'POST', body: fd, credentials: 'same-origin' });
+      let needPreview = false;
+      if (r.status === 401 || r.status === 402) needPreview = true;
+
+      if (needPreview) {
+        r = await fetch('/api/sensei/gc/preview', { method: 'POST', body: fd, credentials: 'same-origin' });
+      }
+      const j = await r.json();
+      if (!r.ok) {
+        resultEl.className = '';
+        resultEl.innerHTML = `<div style="background:#fee; border:1px solid #fca; padding:16px; border-radius:8px"><strong>${j.error || 'estimate_failed'}</strong><br><span style="color:#75342a">${j.detail || j.message || ''}</span>${j.upgrade ? ` <a href="${j.upgrade}" class="btn" style="margin-top:10px">${j.message ? 'Upgrade' : 'Subscribe'}</a>` : ''}</div>`;
+        return;
+      }
+
+      resultEl.className = '';
+      if (j.preview) {
+        renderPreview(j);
+      } else {
+        renderFull(j);
+      }
+    } catch (err) {
+      resultEl.className = '';
+      resultEl.innerHTML = `<div style="background:#fee; border:1px solid #fca; padding:16px; border-radius:8px"><strong>Network error</strong><br>${err.message}</div>`;
+    } finally {
+      submitBtn.disabled = false; submitBtn.textContent = 'Analyze Plan';
+    }
+  });
+
+  function renderPreview(j) {
+    const sf = (j.areas && j.areas.gross_sf) || 0;
+    resultEl.innerHTML = `
+      <div class="project-card">
+        <h3>${escapeHtml(j.project.summary || 'Project Identified')}</h3>
+        <div class="meta">
+          <span><strong>Type:</strong> ${escapeHtml(j.project.type || 'n/a')}</span>
+          <span><strong>SF:</strong> ${sf.toLocaleString()}</span>
+          <span><strong>Stories:</strong> ${j.project.stories || 1}</span>
+          ${j.project.bedrooms ? `<span><strong>BR:</strong> ${j.project.bedrooms}</span>` : ''}
+          ${j.project.bathrooms ? `<span><strong>BA:</strong> ${j.project.bathrooms}</span>` : ''}
+        </div>
+      </div>
+      <table class="gc-estimate">
+        <thead><tr><th>Category</th><th>Subtotal (locked)</th></tr></thead>
+        <tbody>
+          ${j.categorySubtotals.map(c => `<tr><td>${escapeHtml(c.label)}</td><td style="text-align:right; color:#94a3b8">${c.subtotal_obscured}</td></tr>`).join('')}
+          <tr class="grand-total"><td><strong>TOTAL</strong></td><td style="text-align:right"><strong>${j.total_obscured}</strong></td></tr>
+        </tbody>
+      </table>
+      <div class="upsell" style="margin-top:18px">
+        <h3>Unlock the full estimate</h3>
+        <p>${escapeHtml(j.message || '')}</p>
+        <a href="/billing" class="btn">Subscribe — $499/mo</a>
+      </div>
+    `;
+  }
+
+  function renderFull(j) {
+    const est = j.estimate;
+    resultEl.innerHTML = `
+      <div class="project-card">
+        <h3>${escapeHtml(est.project.summary || 'Project Estimate')}</h3>
+        <div class="meta">
+          <span><strong>Type:</strong> ${escapeHtml(est.project.type)}</span>
+          <span><strong>Gross SF:</strong> ${(est.areas.gross_sf || 0).toLocaleString()}</span>
+          <span><strong>Conditioned SF:</strong> ${(est.areas.conditioned_sf || 0).toLocaleString()}</span>
+          <span><strong>Stories:</strong> ${est.project.stories || 1}</span>
+          ${est.project.bedrooms ? `<span><strong>BR:</strong> ${est.project.bedrooms}</span>` : ''}
+          ${est.project.bathrooms ? `<span><strong>BA:</strong> ${est.project.bathrooms}</span>` : ''}
+          <span><strong>Region:</strong> ${escapeHtml(est.region)}</span>
+        </div>
+      </div>
+      ${j.html}
+      ${est.notes ? `<p style="margin-top:18px; font-size:13px; color:var(--slate)"><strong>GC Sensei notes:</strong> ${escapeHtml(est.notes)}</p>` : ''}
+      <p style="margin-top:8px; font-size:12px; color:var(--slate-light)">Confidence ${(est.confidence * 100).toFixed(0)}% · Generated ${new Date(est.generatedAt).toLocaleString()} · ${escapeHtml(j.meta.model)}</p>
+      <div style="margin-top:14px"><button class="btn" onclick="window.print()">Print / Save as PDF</button></div>
+    `;
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+})();
+</script>
+
+</body>
+</html>

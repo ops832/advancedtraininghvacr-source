@@ -1,0 +1,116 @@
+{
+  "_meta": {
+    "region": "Los Angeles County, CA",
+    "currency": "USD",
+    "year": 2026,
+    "source": "RSMeans-equivalent ranges, LA prevailing wage market 2026; estimates for refinement, not legally-binding bids",
+    "_note": "Unit costs are conservative midpoints. Adjust contingencyPct (default 10%) for risk profile. Sensei subscribers can override per-project from the admin panel."
+  },
+  "categories": {
+    "01_general_requirements": {
+      "label": "01 — General Requirements",
+      "items": [
+        { "key": "permits_fees", "label": "Permits & Fees", "unit": "lot", "unitCost": 3500, "default_qty_per_1000sf": 1 },
+        { "key": "project_mgmt", "label": "Project Management", "unit": "month", "unitCost": 2800, "default_qty_per_1000sf": 0.6 },
+        { "key": "supervision", "label": "Onsite Supervision", "unit": "month", "unitCost": 4200, "default_qty_per_1000sf": 0.6 },
+        { "key": "general_conditions", "label": "General Conditions (dumpsters, temp utilities, insurance)", "unit": "lot", "unitCost": 5500, "default_qty_per_1000sf": 1 }
+      ]
+    },
+    "02_site_work": {
+      "label": "02 — Site Work",
+      "items": [
+        { "key": "site_clearing", "label": "Site Clearing & Grubbing", "unit": "SF", "unitCost": 1.20 },
+        { "key": "excavation", "label": "Excavation & Fill", "unit": "CY", "unitCost": 38 },
+        { "key": "gradin", "label": "Rough Grading", "unit": "SF", "unitCost": 0.95 },
+        { "key": "utility_trenching", "label": "Utility Trenching", "unit": "LF", "unitCost": 22 }
+      ]
+    },
+    "03_concrete": {
+      "label": "03 — Concrete",
+      "items": [
+        { "key": "footings", "label": "Foundation Footings", "unit": "LF", "unitCost": 95 },
+        { "key": "slab_on_grade", "label": "4\" Slab on Grade w/ Rebar + Vapor Barrier", "unit": "SF", "unitCost": 8.50 },
+        { "key": "stem_wall", "label": "Stem Wall (24\" CMU or poured)", "unit": "LF", "unitCost": 85 },
+        { "key": "driveway_apron", "label": "Driveway / Apron Concrete", "unit": "SF", "unitCost": 11 }
+      ]
+    },
+    "04_masonry": {
+      "label": "04 — Masonry",
+      "items": [
+        { "key": "cmu_8in", "label": "8\" CMU Wall", "unit": "SF", "unitCost": 18 },
+        { "key": "stone_veneer", "label": "Stone Veneer", "unit": "SF", "unitCost": 28 },
+        { "key": "brick_veneer", "label": "Brick Veneer", "unit": "SF", "unitCost": 22 }
+      ]
+    },
+    "05_framing": {
+      "label": "05 — Framing",
+      "items": [
+        { "key": "wall_framing", "label": "2x6 Wood Wall Framing", "unit": "SF", "unitCost": 12.50 },
+        { "key": "roof_framing", "label": "Roof Framing (trusses + sheathing)", "unit": "SF", "unitCost": 14.75 },
+        { "key": "floor_framing", "label": "Floor Framing (I-joists + subfloor)", "unit": "SF", "unitCost": 13.25 },
+        { "key": "sheathing", "label": "Wall Sheathing (OSB / Plywood)", "unit": "SF", "unitCost": 3.25 }
+      ]
+    },
+    "06_roofing": {
+      "label": "06 — Roofing",
+      "items": [
+        { "key": "asphalt_shingles", "label": "Architectural Asphalt Shingles (30-yr)", "unit": "SF", "unitCost": 5.75 },
+        { "key": "clay_tile", "label": "Clay/Concrete Tile", "unit": "SF", "unitCost": 12.50 },
+        { "key": "tpo_membrane", "label": "TPO Membrane (commercial)", "unit": "SF", "unitCost": 9.25 },
+        { "key": "gutters_downspouts", "label": "Gutters & Downspouts", "unit": "LF", "unitCost": 14 },
+        { "key": "underlayment", "label": "Underlayment + Ice Shield", "unit": "SF", "unitCost": 1.85 }
+      ]
+    },
+    "07_windows_doors": {
+      "label": "07 — Windows & Doors",
+      "items": [
+        { "key": "vinyl_window_dh", "label": "Vinyl Double-Hung Window (avg 3'x5')", "unit": "EA", "unitCost": 625 },
+        { "key": "fiberglass_window", "label": "Fiberglass Window (avg 4'x4')", "unit": "EA", "unitCost": 1150 },
+        { "key": "entry_door_steel", "label": "Steel Entry Door (insulated)", "unit": "EA", "unitCost": 1450 },
+        { "key": "interior_door", "label": "Hollow-Core Interior Door (pre-hung)", "unit": "EA", "unitCost": 295 },
+        { "key": "sliding_glass", "label": "Sliding Glass Door (6')", "unit": "EA", "unitCost": 2100 },
+        { "key": "garage_door", "label": "Sectional Garage Door (16')", "unit": "EA", "unitCost": 2800 }
+      ]
+    },
+    "08_mechanical_hvac": {
+      "label": "08 — Mechanical (HVAC) — coordinated with HVACR Sensei",
+      "items": [
+        { "key": "hvac_residential", "label": "Residential Split System (3-ton, AHRI matched)", "unit": "ton", "unitCost": 3200 },
+        { "key": "ductwork", "label": "Sheet-Metal Ductwork (R-8 insulated)", "unit": "SF", "unitCost": 7.80 },
+        { "key": "thermostat_smart", "label": "Smart Thermostat (commissioning included)", "unit": "EA", "unitCost": 425 },
+        { "key": "exhaust_fan", "label": "Bath Exhaust Fan + duct to roof", "unit": "EA", "unitCost": 285 }
+      ],
+      "coordinated_with": "hvacr"
+    },
+    "09_electrical": {
+      "label": "09 — Electrical",
+      "items": [
+        { "key": "service_200a", "label": "200A Service Panel + Meter", "unit": "EA", "unitCost": 3850 },
+        { "key": "rough_electrical", "label": "Rough Electrical (per SF residential)", "unit": "SF", "unitCost": 4.50 },
+        { "key": "finish_electrical", "label": "Finish Electrical (per SF)", "unit": "SF", "unitCost": 3.25 },
+        { "key": "recessed_can", "label": "Recessed LED Can Light", "unit": "EA", "unitCost": 145 }
+      ]
+    },
+    "10_plumbing": {
+      "label": "10 — Plumbing",
+      "items": [
+        { "key": "rough_plumbing", "label": "Rough Plumbing (per SF residential)", "unit": "SF", "unitCost": 6.25 },
+        { "key": "water_heater_50g", "label": "Water Heater 50gal (gas)", "unit": "EA", "unitCost": 2200 },
+        { "key": "kitchen_fixture", "label": "Kitchen Sink + Faucet Set", "unit": "EA", "unitCost": 850 },
+        { "key": "bathroom_fixture", "label": "Bathroom Fixture Set (toilet + vanity + tub)", "unit": "EA", "unitCost": 1950 }
+      ]
+    },
+    "11_finishes": {
+      "label": "11 — Finishes",
+      "items": [
+        { "key": "drywall_finished", "label": "Drywall (hung + taped + textured)", "unit": "SF", "unitCost": 3.85 },
+        { "key": "interior_paint", "label": "Interior Paint (2 coats, walls + ceilings + trim)", "unit": "SF", "unitCost": 3.40 },
+        { "key": "exterior_paint", "label": "Exterior Paint / Stucco Finish", "unit": "SF", "unitCost": 4.75 },
+        { "key": "flooring_lvp", "label": "Luxury Vinyl Plank Flooring", "unit": "SF", "unitCost": 7.25 },
+        { "key": "flooring_tile", "label": "Ceramic Tile Flooring", "unit": "SF", "unitCost": 11.50 },
+        { "key": "cabinetry_kitchen", "label": "Kitchen Cabinetry (semi-custom)", "unit": "LF", "unitCost": 425 },
+        { "key": "countertops_quartz", "label": "Quartz Countertops", "unit": "SF", "unitCost": 95 }
+      ]
+    }
+  }
+}
